@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Timer - Matrix Mode</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⏳</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        matrix: {
+                            green: '#00ff41',
+                            dark: '#0d1117',
+                            darker: '#010409',
+                            glow: '#39ff14'
+                        }
+                    },
+                    animation: {
+                        'matrix-glow': 'matrixGlow 2s ease-in-out infinite alternate',
+                        'matrix-pulse': 'matrixPulse 1.5s ease-in-out infinite',
+                        'matrix-flicker': 'matrixFlicker 0.1s ease-in-out infinite',
+                        'digital-rain': 'digitalRain 20s linear infinite'
+                    },
+                    fontFamily: {
+                        'mono': ['Courier New', 'monospace'],
+                        'matrix': ['Orbitron', 'monospace'],
+                        'quote': ['Exo 2', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="min-h-screen bg-matrix-darker overflow-hidden relative">
+    <!-- Particles Background -->
+    <div id="particles-js" class="fixed inset-0 z-0"></div>
+
+    <!-- Matrix Rain Effect -->
+    <div class="matrix-rain fixed inset-0 z-10 pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="relative z-20 p-6 flex justify-between items-center">
+        <div class="flex items-center gap-4">
+            <div class="matrix-logo">
+                <span class="text-3xl font-matrix font-black text-matrix-green animate-matrix-glow">FOCUS</span>
+                <span class="text-lg font-matrix text-matrix-green/70 ml-2">v2.0</span>
+            </div>
+        </div>
+        <div class="flex gap-3">
+            <button id="focusModeToggle" class="matrix-btn" aria-label="Chế độ tập trung">
+                <span class="text-lg">◉</span>
+            </button>
+            <button id="matrixModeToggle" class="matrix-btn" aria-label="Matrix Mode">
+                <span class="text-lg">⚡</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="relative z-20 flex flex-col items-center px-6 pt-4 pb-48">
+        <!-- Timer Display -->
+        <div class="text-center mb-6 mt-4">
+            <div id="timerDisplay"
+                class="text-8xl md:text-9xl font-matrix font-black text-matrix-green mb-4 select-none animate-matrix-glow timer-display glitch-container">
+                <span class="glitch-text">00:00:00</span>
+                <span class="glitch-layer" data-text="00:00:00">00:00:00</span>
+                <span class="glitch-layer" data-text="00:00:00">00:00:00</span>
+            </div>
+            <div class="matrix-scanline mb-4"></div>
+        </div>
+
+        <!-- Life Countdown -->
+        <div id="lifeCountdown" class="mb-6 max-w-md">
+            <div class="text-matrix-green/60 font-matrix text-sm mb-2 tracking-wider text-center">LIFE REMAINING</div>
+            <div id="lifeDisplay"
+                class="text-xl md:text-2xl font-matrix font-bold text-matrix-green/80 animate-matrix-glow text-center">
+                Loading...
+            </div>
+            <div class="text-matrix-green/40 font-mono text-xs mt-1 text-center">
+                <span id="lifePercentage">0%</span> • <span id="daysLived">0</span> days lived • Target: 80 years
+            </div>
+        </div>
+
+        <!-- Motivational Quote -->
+        <div id="motivationalQuote" class="mb-8 max-w-2xl">
+            <div class="text-matrix-green/80 font-quote text-lg md:text-xl text-center italic animate-matrix-glow quote-text"
+                id="quoteText">
+                Loading inspiration...
+            </div>
+            <div class="text-matrix-green/50 font-quote text-sm text-center mt-2 quote-author" id="quoteAuthor">
+                - System
+            </div>
+        </div>
+    </div>
+
+    <!-- Control Footer -->
+    <div id="controlFooter"
+        class="fixed bottom-0 left-0 right-0 z-20 bg-matrix-dark/95 backdrop-blur-sm border-t border-matrix-green/30">
+        <div class="container mx-auto px-4 py-4">
+            <!-- Status Row -->
+            <div class="flex justify-between items-center mb-4 text-sm">
+                <div class="flex items-center gap-4">
+                    <span class="text-matrix-green font-mono">STATUS:</span>
+                    <span id="statusText" class="text-matrix-green/70 font-mono">READY</span>
+                </div>
+                <div class="flex items-center gap-4 text-matrix-green/50 font-mono text-xs">
+                    <span>SPACE=START/PAUSE</span>
+                    <span>R=RESET</span>
+                    <span>F=FOCUS</span>
+                    <span>1/2/3=PRESET</span>
+                </div>
+            </div>
+
+            <!-- Controls Row -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                <!-- Preset Buttons -->
+                <div id="presetControls" class="flex justify-center gap-2">
+                    <button class="footer-preset-btn" data-minutes="15">15m</button>
+                    <button class="footer-preset-btn" data-minutes="45">45m</button>
+                    <button class="footer-preset-btn" data-minutes="120">2h</button>
+                </div>
+
+                <!-- Main Controls -->
+                <div id="timerControls" class="flex justify-center gap-3">
+                    <button id="startPauseBtn" class="footer-control-btn footer-start">
+                        <span class="footer-icon">▶</span>
+                        <span class="footer-label">START</span>
+                    </button>
+                    <button id="resetBtn" class="footer-control-btn footer-reset">
+                        <span class="footer-icon">⟲</span>
+                        <span class="footer-label">RESET</span>
+                    </button>
+                </div>
+
+                <!-- Custom Time Input -->
+                <div id="customTimeControls" class="flex justify-center">
+                    <div class="footer-input-group">
+                        <input type="number" id="customMinutes" min="0" max="999" placeholder="00" class="footer-input">
+                        <span class="footer-separator">:</span>
+                        <input type="number" id="customSeconds" min="0" max="59" placeholder="00" class="footer-input">
+                        <button id="setCustomTime" class="footer-action-btn">SET</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
