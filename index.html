@@ -152,9 +152,27 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Music Selection Row -->
+            <div class="flex justify-center mt-3 pt-3 border-t border-matrix-green/20">
+                <div class="footer-input-group">
+                    <span class="text-matrix-green/70 font-mono text-xs mr-2">MUSIC:</span>
+                    <select id="musicSelect" class="footer-select">
+                        <option value="">Tắt nhạc</option>
+                        <option value="5F16_W7RxoI">Tiếng mưa 1</option>
+                        <option value="eTeD8DAta4c">Tiếng mưa 2</option>
+                        <option value="BSmYxnvUDHw">Tiếng mưa 3</option>
+                    </select>
+                </div>
+            </div>
         </div>
     </div>
 
+    <!-- YouTube Player (hidden) -->
+    <div id="youtube-player" style="display: none;"></div>
+
+    <!-- YouTube IFrame API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
     <script src="app.js"></script>
 </body>
 

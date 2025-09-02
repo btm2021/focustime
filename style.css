@@ -621,6 +621,38 @@
     color: #ff4141;
 }
 
+.footer-music:hover {
+    border-color: #00ffff;
+    color: #00ffff;
+}
+
+/* Music Select Dropdown */
+.footer-select {
+    padding: 0.375rem 0.5rem;
+    background: rgba(0, 255, 65, 0.05);
+    border: 1px solid rgba(0, 255, 65, 0.5);
+    color: #00ff41;
+    font-family: 'Orbitron', monospace;
+    font-weight: bold;
+    font-size: 0.625rem;
+    min-width: 120px;
+    transition: all 0.3s ease;
+    border-radius: 2px;
+}
+
+.footer-select:focus {
+    outline: none;
+    border-color: #00ff41;
+    box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+}
+
+.footer-select option {
+    background: #0d1117;
+    color: #00ff41;
+    padding: 0.375rem;
+    font-size: 0.625rem;
+}
+
 /* Motivational Quote Styles */
 #motivationalQuote {
     position: relative;
